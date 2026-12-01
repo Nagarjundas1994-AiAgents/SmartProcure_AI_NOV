@@ -1,0 +1,65 @@
+@base = http://localhost:4004/odata/v4/procurement
+@alice = Basic YWxpY2U6YWxpY2U=
+@bob = Basic Ym9iOmJvYg==
+@carol = Basic Y2Fyb2w6Y2Fyb2w=
+@dave = Basic ZGF2ZTpkYXZl
+@pr1 = b1000000-0000-4000-8000-000000000001
+@po1 = f1000000-0000-4000-8000-000000000001
+@item1 = f1000000-0000-4000-8000-0000000000a1
+@quotation1 = c1000000-0000-4000-8000-000000000001
+
+### US-01 create a request as alice
+POST {{base}}/PurchaseRequests
+Authorization: {{alice}}
+Content-Type: application/json
+
+{
+  "title": "Safety gloves",
+  "justification": "Workshop",
+  "items": [
+    { "material_ID": "a1000000-0000-4000-8000-000000000001", "quantity": 10 }
+  ]
+}
+
+### US-02 my requests as alice
+GET {{base}}/PurchaseRequests?$select=requestNo,title,status,totalAmount
+Authorization: {{alice}}
+
+### US-03 approve PR-2026-0001 as bob
+POST {{base}}/PurchaseRequests({{pr1}})/ProcurementService.approveRequest
+Authorization: {{bob}}
+Content-Type: application/json
+
+{ "comment": "Needed for line 3" }
+
+### US-04 create a purchase order as carol
+POST {{base}}/PurchaseRequests({{pr1}})/ProcurementService.createPurchaseOrder
+Authorization: {{carol}}
+Content-Type: application/json
+
+{ "quotation": "{{quotation1}}" }
+
+### US-05 goods receipt as dave
+POST {{base}}/GoodsReceipts
+Authorization: {{dave}}
+Content-Type: application/json
+
+{ "order_ID": "{{po1}}", "item_ID": "{{item1}}", "quantity": 100 }
+
+### US-06 sync from S/4HANA mock as carol
+POST {{base}}/syncFromS4
+Authorization: {{carol}}
+Content-Type: application/json
+
+{}
+
+### Dashboard reads
+GET {{base}}/summary()
+Authorization: {{carol}}
+
+### Supplier portal seam
+POST {{base}}/updateDeliveryStatus
+Authorization: {{carol}}
+Content-Type: application/json
+
+{ "poNumber": "4500000002", "deliveryStatus": "IN_TRANSIT", "promisedDate": "2026-12-24" }
