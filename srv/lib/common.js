@@ -1,6 +1,6 @@
 import cds from '@sap/cds';
 
-const db = cds.entities('smartprocure');
+/* Shared helpers (see handbook: srv/lib/common.js is referenced but its source is not published). */
 
 /** Round a money value to two decimals. */
 export const round2 = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
@@ -8,37 +8,44 @@ export const round2 = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 /** Local date as YYYY-MM-DD. */
 export const today = () => new Date().toISOString().slice(0, 10);
 
-/** Highest used number for a prefix, plus one, zero-padded. */
-export function nextNumber(prefix, width, taken) {
-    const max = taken
-        .filter(v => typeof v === 'string' && v.startsWith(prefix))
-        .map(v => parseInt(v.slice(prefix.length), 10))
-        .filter(Number.isFinite)
-        .reduce((a, b) => Math.max(a, b), 0);
-    return prefix + String(max + 1).padStart(width, '0');
-}
+/** Whole days between two dates (b - a). */
+export const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
 
-/** Append one audit row. Callers pass the request so the actor is the verified user. */
-export async function audit(req, action, entity, entityKey, detail = '') {
-    await INSERT.into(db.AuditLogs).entries({
-        actor: req.user?.id ?? 'anonymous',
-        channel: 'ODATA',
+/** Highest used number + 1, padded to `width` digits. Production would use a database sequence. */
+export const nextNumber = (prefix, width, used = []) => {
+    const max = used
+        .filter(value => typeof value === 'string' && value.startsWith(prefix))
+        .map(value => parseInt(value.slice(prefix.length), 10))
+        .filter(Number.isFinite)
+        .reduce((m, n) => Math.max(m, n), 0);
+    return prefix + String(max + 1).padStart(width, '0');
+};
+
+/** Append-only audit row in the current transaction. */
+export async function audit(req, action, entity, entityKey, detail = '', channel = 'ODATA') {
+    const { AuditLogs } = cds.entities('smartprocure');
+    await INSERT.into(AuditLogs).entries({
+        at: new Date().toISOString(),
+        actor: req?.user?.id ?? 'anonymous',
+        channel,
         action,
         entity,
-        entityKey,
-        detail
+        entityKey: String(entityKey ?? ''),
+        detail: typeof detail === 'string' ? detail : JSON.stringify(detail)
     });
 }
 
-/** Append one integration log row. Problems are stored as a JSON array. */
-export async function integrationLog(system, operation, status, records, errors, detail = [], actor = 'system') {
-    await INSERT.into(db.IntegrationLogs).entries({
+/** One IntegrationLogs row per external-system run; messages are stored as JSON. */
+export async function integrationLog(system, operation, status, records, errors, messages = [], actor = 'system') {
+    const { IntegrationLogs } = cds.entities('smartprocure');
+    await INSERT.into(IntegrationLogs).entries({
+        at: new Date().toISOString(),
         system,
         operation,
         status,
-        records,
-        errors,
-        detail: JSON.stringify(detail),
+        records: Number(records) || 0,
+        errors: Number(errors) || 0,
+        detail: JSON.stringify(messages ?? []),
         actor
     });
 }

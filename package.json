@@ -7,16 +7,24 @@
   "scripts": {
     "start": "cds-serve",
     "watch": "cds watch",
+    "mock:portal": "node mocks/supplier-portal-mock.js",
     "test": "node --test --test-concurrency=1 test/*/*.test.js",
     "test:procurement": "node --test test/procurement/*.test.js",
-    "test:integrations": "node --test test/integrations/*.test.js"
+    "test:supplier": "node --test test/supplier/*.test.js",
+    "test:integrations": "node --test test/integrations/*.test.js",
+    "test:agents": "node --test test/agents/*.test.js"
   },
   "dependencies": {
-    "@sap/cds": "^10"
+    "@cap-js/agents": "^0.9.10",
+    "@cap-js/hana": "^3",
+    "@cap-js/mcp": "^1.5.0",
+    "@sap/cds": "^10",
+    "@sap/xssec": "^4"
   },
   "devDependencies": {
-    "@cap-js/cds-test": "^1.0.2",
-    "@cap-js/sqlite": "^3"
+    "@cap-js/cds-test": "^0.4.1",
+    "@cap-js/sqlite": "^3",
+    "@sap/cds-dk": "^10"
   },
   "cds": {
     "requires": {
@@ -33,6 +41,7 @@
           "nobody": { "password": "nobody", "roles": [] }
         }
       },
+      "destinations": true,
       "API_PURCHASEORDER_PROCESS_SRV": {
         "kind": "odata-v2",
         "model": "srv/external/API_PURCHASEORDER_PROCESS_SRV",
@@ -52,6 +61,17 @@
             "path": "/sap/opu/odata/sap/API_MATERIAL_DOCUMENT_SRV"
           }
         }
+      },
+      "SupplierPortal": {
+        "kind": "rest",
+        "credentials": { "url": "http://localhost:4010" },
+        "[production]": {
+          "credentials": { "destination": "SUPPLIER_PORTAL" }
+        }
+      },
+      "llm": {
+        "kind": "llm-mock",
+        "[production]": { "kind": "aicore/sonnet" }
       }
     },
     "[production]": {
@@ -60,6 +80,10 @@
           "kind": "xsuaa"
         }
       }
+    },
+    "mcp": {
+      "autowire": false,
+      "per_action_tool": true
     }
   }
 }
