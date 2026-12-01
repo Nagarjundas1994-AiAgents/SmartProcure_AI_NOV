@@ -1,0 +1,37 @@
+@server = http://localhost:4004
+@supplier = {{server}}/odata/v4/supplier
+
+### Register a supplier (carol)
+POST {{supplier}}/Suppliers
+Authorization: Basic Y2Fyb2w6Y2Fyb2w=
+Content-Type: application/json
+
+{ "name": "Zenith Packaging", "country_code": "IN", "email": "sales@zenith.example" }
+
+### Compare quotations for RM-1001 (bob)
+GET {{supplier}}/compareQuotations(materialNo='RM-1001')
+Authorization: Basic Ym9iOmJvYg==
+
+### Sync from the supplier portal (carol) - needs `npm run mock:portal`
+POST {{supplier}}/syncFromPortal
+Authorization: Basic Y2Fyb2w6Y2Fyb2w=
+Content-Type: application/json
+
+{}
+
+### Import quotations from CSV (carol)
+POST {{supplier}}/importQuotationsCsv
+Authorization: Basic Y2Fyb2w6Y2Fyb2w=
+Content-Type: application/json
+
+{
+  "fileName": "quotes.csv",
+  "content": "quotationRef,supplierNo,materialNo,quantity,unitPrice,currency,deliveryDays,validUntil\nR1,S-1001,RM-1001,100,1150,INR,5,2030-12-31"
+}
+
+### Compute performance (carol)
+POST {{supplier}}/computePerformance
+Authorization: Basic Y2Fyb2w6Y2Fyb2w=
+Content-Type: application/json
+
+{ "period": "2026-09" }

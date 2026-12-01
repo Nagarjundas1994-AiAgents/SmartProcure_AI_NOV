@@ -1,0 +1,4 @@
+ID,materialNo,description,category,baseUnit,standardPrice,currency_code,s4MaterialId,createdAt,createdBy,modifiedAt,modifiedBy
+a1000000-0000-4000-8000-000000000001,RM-1001,Steel plates,RAW,KG,1200,INR,S4-RM-1001,,,,
+a1000000-0000-4000-8000-000000000002,RM-1002,Aluminium sheets,RAW,KG,500,INR,S4-RM-1002,,,,
+a1000000-0000-4000-8000-000000000003,SP-2001,Industrial valves,SPARE,EA,2500,INR,S4-SP-2001,,,,
