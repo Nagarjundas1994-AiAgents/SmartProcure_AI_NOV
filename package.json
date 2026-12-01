@@ -1,5 +1,5 @@
 {
-  "name": "smartprocure-enterprise",
+  "name": "SmartProcure_AI_NOV",
   "version": "1.0.0",
   "description": "SmartProcure - AI-powered enterprise procurement and supplier management on SAP CAP",
   "type": "module",
@@ -41,9 +41,6 @@
           "nobody": { "password": "nobody", "roles": [] }
         }
       },
-      "[production]": {
-        "auth": { "kind": "xsuaa" }
-      },
       "destinations": true,
       "API_PURCHASEORDER_PROCESS_SRV": {
         "kind": "odata-v2",
@@ -75,6 +72,13 @@
       "llm": {
         "kind": "llm-mock",
         "[production]": { "kind": "aicore/sonnet" }
+      }
+    },
+    "[production]": {
+      "requires": {
+        "auth": {
+          "kind": "xsuaa"
+        }
       }
     },
     "mcp": {
